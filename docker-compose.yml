@@ -1,0 +1,29 @@
+services:
+  web:
+    build:
+      context: ./docker
+    container_name: securecorp_web
+    ports:
+      - "80:80"              # Trên máy Ubuntu DMZ thật, đổi IP host qua netplan (10.10.10.10)
+    volumes:
+      - ./html:/var/www/html
+    depends_on:
+      - db
+    networks:
+      - dmz_net
+
+  db:
+    image: mysql:8.0
+    container_name: securecorp_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: RootP@ssLab2024     # chỉ dùng trong lab, KHÔNG dùng pattern này thật
+      MYSQL_DATABASE: company_portal
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - dmz_net
+
+networks:
+  dmz_net:
+    driver: bridge
