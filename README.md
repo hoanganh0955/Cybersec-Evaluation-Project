@@ -100,8 +100,8 @@ curl -u "svc_webmail:ServiceAcc2024!" imap://localhost/INBOX
 
 ```bash
 # Từ trong container web (giả lập sau khi có RCE)
-docker exec securecorp_web bash -c "nc -zv 10.10.20.10 389 && echo 'PIVOT OK'"
-docker exec securecorp_web bash -c "nc -zv 10.10.20.10 445 && echo 'SMB OK' || echo 'SMB BLOCKED'"
+docker exec securecorp_web bash -c "nc -zv <FIREWALL_IP> 389 && echo 'PIVOT OK'"
+docker exec securecorp_web bash -c "nc -zv <FIREWALL_IP> 445 && echo 'SMB OK' || echo 'SMB BLOCKED'"
 ```
 
 
@@ -117,6 +117,8 @@ docker exec securecorp_web bash -c "nc -zv 10.10.20.10 445 && echo 'SMB OK' || e
 
 ## 2. Triển khai
 
+### Phương án A — Docker
+
 **Yêu cầu:** Máy đã cài Docker + Docker Compose.
 
 ```bash
@@ -124,7 +126,7 @@ cd vulnweb
 docker compose up -d --build
 ```
 
-Truy cập: `http://<IP_máy_bạn>/` — mặc định MySQL sẽ tự import `db/init.sql`.
+Truy cập: `http://localhost/` — mặc định MySQL sẽ tự import `db/init.sql`.
 
 Kiểm tra log nếu lỗi:
 ```bash
