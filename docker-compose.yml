@@ -1,29 +1,151 @@
+# =============================================================================
+# docker-compose.yml — SecureCorp Lab (Firewall + DMZ + Internal)
+#
+# Kiến trúc:
+#   [Host/Attacker] ──► [Firewall] ──► [DMZ: Web + Mail]
+#                            └────────► [Internal: AD placeholder]
+#
+# Truy cập từ host (attacker):
+#   Web  : http://localhost      (port 80  → firewall → 10.10.10.10)
+#   SMTP : localhost:25          (port 25  → firewall → 10.10.10.20)
+#   IMAP : localhost:143         (port 143 → firewall → 10.10.10.20)
+#   POP3 : localhost:110         (port 110 → firewall → 10.10.10.20)
+#
+# Lỗ hổng firewall cố ý:
+#   Port 389 (LDAP) từ DMZ → Internal MỞ → pivot point
+#   Port 53  (DNS)  từ DMZ → Internal MỞ → DNS tunneling
+# =============================================================================
+
 services:
+
+  # ===========================================================================
+  # FIREWALL — OPNsense giả lập bằng Alpine + iptables
+  # Nằm giữa WAN, DMZ và Internal
+  # Expose port ra host để attacker kết nối (giả lập Internet)
+  # ===========================================================================
+  firewall:
+    build:
+      context: ./docker/firewall
+    container_name: securecorp_firewall
+    hostname: firewall.securecorp.local
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+    sysctls:
+      - net.ipv4.ip_forward=1
+      - net.ipv4.conf.all.forwarding=1
+    ports:
+      - "80:80"      # HTTP  → Web Server 10.10.10.10:80
+      - "443:443"    # HTTPS → Web Server 10.10.10.10:443
+      - "25:25"      # SMTP  → Mail Server 10.10.10.20:25
+      - "143:143"    # IMAP  → Mail Server 10.10.10.20:143
+      - "110:110"    # POP3  → Mail Server 10.10.10.20:110
+    networks:
+      dmz_net:
+        ipv4_address: 10.10.10.1      # Gateway của DMZ
+      internal_net:
+        ipv4_address: 10.10.20.1      # Gateway của Internal
+    restart: unless-stopped
+
+  # ===========================================================================
+  # WEB SERVER — DMZ (10.10.10.10)
+  # Chứa chain lỗ hổng: SQLi → Upload Bypass → RCE → Credential Leak
+  # ===========================================================================
   web:
     build:
       context: ./docker
     container_name: securecorp_web
-    ports:
-      - "80:80"              # Trên máy Ubuntu DMZ thật, đổi IP host qua netplan (10.10.10.10)
+    hostname: www.securecorp.local
     volumes:
       - ./html:/var/www/html
+    networks:
+      dmz_net:
+        ipv4_address: 10.10.10.10
     depends_on:
       - db
-    networks:
-      - dmz_net
+      - firewall
+    restart: unless-stopped
 
+  # ===========================================================================
+  # DATABASE — chỉ trong DMZ, không expose ra ngoài
+  # ===========================================================================
   db:
     image: mysql:8.0
     container_name: securecorp_db
-    restart: always
+    hostname: db.securecorp.local
     environment:
-      MYSQL_ROOT_PASSWORD: RootP@ssLab2024     # chỉ dùng trong lab, KHÔNG dùng pattern này thật
+      MYSQL_ROOT_PASSWORD: RootP@ssLab2024
       MYSQL_DATABASE: company_portal
     volumes:
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_data:/var/lib/mysql
     networks:
-      - dmz_net
+      dmz_net:
+        ipv4_address: 10.10.10.30
+    restart: unless-stopped
 
+  # ===========================================================================
+  # MAIL SERVER — DMZ (10.10.10.20)
+  # CỐ Ý: open relay, VRFY enabled, no TLS, credential reuse
+  # MITRE: T1587 (open relay), T1595 (VRFY enum), T1557 (cleartext)
+  # ===========================================================================
+  mail:
+    build:
+      context: ./docker/mail
+    container_name: securecorp_mail
+    hostname: mail.securecorp.local
+    networks:
+      dmz_net:
+        ipv4_address: 10.10.10.20
+    depends_on:
+      - firewall
+    restart: unless-stopped
+
+  # ===========================================================================
+  # INTERNAL PLACEHOLDER — giả lập AD DC (10.10.20.10)
+  # Chạy netcat lắng nghe port 389 để demo pivot hole hoạt động
+  # (AD thật cần Windows Server VM — xem README)
+  # ===========================================================================
+  internal:
+    image: alpine:3.19
+    container_name: securecorp_internal
+    hostname: dc01.securecorp.local
+    command: >
+      sh -c "apk add --no-cache netcat-openbsd &&
+             echo '[*] Internal placeholder (AD DC giả lập) đang chạy...' &&
+             echo '[*] Lắng nghe port 389 (LDAP) để demo pivot hole...' &&
+             while true; do
+               echo 'LDAP placeholder - securecorp.local DC01' |
+               nc -l -p 389 2>/dev/null || true;
+               sleep 1;
+             done"
+    networks:
+      internal_net:
+        ipv4_address: 10.10.20.10
+    restart: unless-stopped
+
+# =============================================================================
+# NETWORKS
+# =============================================================================
 networks:
   dmz_net:
     driver: bridge
+    name: securecorp_dmz
+    ipam:
+      config:
+        - subnet: 10.10.10.0/24
+          gateway: 10.10.10.254    # Docker bridge gateway (không dùng .1 vì firewall chiếm)
+
+  internal_net:
+    driver: bridge
+    name: securecorp_internal
+    ipam:
+      config:
+        - subnet: 10.10.20.0/24
+          gateway: 10.10.20.254
+
+# =============================================================================
+# VOLUMES
+# =============================================================================
+volumes:
+  db_data:

@@ -1,0 +1,45 @@
+# =============================================================================
+# /etc/postfix/main.cf — SecureCorp Mail Server
+# CỐ Ý: nhiều cấu hình sai phổ biến để phục vụ lab pentest
+# =============================================================================
+
+myhostname = mail.securecorp.local
+mydomain   = securecorp.local
+myorigin   = $mydomain
+
+# Lắng nghe trên tất cả interface
+inet_interfaces = all
+inet_protocols  = ipv4
+
+# Domain được phép nhận mail
+mydestination = $myhostname, localhost.$mydomain, $mydomain, localhost
+
+# CỐ Ý #1 — OPEN RELAY (T1587)
+# Chấp nhận relay mail từ bất kỳ IP nào, không cần xác thực
+# Cấu hình đúng: chỉ liệt kê subnet nội bộ (ví dụ: 10.10.10.0/24)
+mynetworks = 0.0.0.0/0
+
+# CỐ Ý #2 — VRFY COMMAND BẬT (T1595 - User Enumeration)
+# Cho phép kiểm tra email tồn tại hay không mà không cần auth
+# Cấu hình đúng: disable_vrfy_command = yes
+disable_vrfy_command = no
+
+# CỐ Ý #3 — KHÔNG YÊU CẦU TLS (T1557 - Cleartext Credentials)
+# Cho phép gửi/nhận mail không mã hóa, dễ bị sniff credential
+# Cấu hình đúng: smtpd_tls_security_level = encrypt
+smtpd_tls_security_level = none
+smtp_tls_security_level  = none
+
+# CỐ Ý #4 — KHÔNG XÁC THỰC NGƯỜI GỬI
+# Bất kỳ ai cũng có thể gửi mail giả mạo nội bộ (phishing)
+smtpd_sasl_auth_enable       = no
+smtpd_recipient_restrictions = permit_mynetworks, permit_all
+
+# Banner lộ version — cấu hình đúng nên dùng banner chung chung
+smtpd_banner = $myhostname ESMTP Postfix 3.6.4 (Ubuntu)
+
+# Lưu mail dạng Maildir
+home_mailbox = Maildir/
+
+# Log đầy đủ để demo Blue Team
+maillog_file = /dev/stdout
