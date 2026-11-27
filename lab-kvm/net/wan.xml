@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- WAN: the only segment the host can reach. Attacker lives at 10.0.0.2. -->
+<network>
+  <name>securecorp-wan</name>
+  <uuid>5ec0a000-0001-4000-8000-000000000001</uuid>
+  <forward mode='route'/>
+  <bridge name='br-wan' stp='on' delay='0'/>
+  <ip address='10.0.0.2' netmask='255.255.255.0'>
+    <dhcp>
+      <range start='10.0.0.100' end='10.0.0.200'/>
+    </dhcp>
+  </ip>
+</network>

@@ -1,0 +1,38 @@
+{
+  "name": "php-8.4.26-bookworm",
+  "php_version": "8.4.26",
+  "branch": "8.4",
+  "fixed_in": "8.4.27",
+  "sapi": "apache2handler",
+  "arch": "amd64",
+  "distro": "debian",
+  "verified": false,
+  "rce": false,
+  "oom_mb": 12,
+  "upstream_profile": "bookworm",
+  "libphp": {
+    "zif_system": "0x45a3b0",
+    "zval_ptr_dtor": "0x64eb60",
+    "htdata": null
+  },
+  "stages": {
+    "stage1_n": 892,
+    "stage1_forge_len": 63,
+    "stage2_t": 444,
+    "stage2_v": 1,
+    "stage3_mode": null,
+    "stage3_pads": null,
+    "stage3_carrier": null
+  },
+  "config": {
+    "memory_limit": 8388608,
+    "display_errors": "On (web SAPI, stage-1 leak succeeded)",
+    "session_upload_progress": "On",
+    "workers": 2
+  },
+  "measured": {
+    "chunk_base": "0x7fefe4e00000",
+    "libphp_base": "0x7fefe3600000"
+  },
+  "status": "leaks calibrated; stage 3 not verified"
+}

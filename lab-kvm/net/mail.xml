@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<network>
+  <name>securecorp-mail</name>
+  <uuid>5ec0a000-0003-4000-8000-000000000003</uuid>
+  <bridge name='br-mail' stp='on' delay='0'/>
+</network>

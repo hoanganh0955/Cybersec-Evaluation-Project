@@ -1,0 +1,8 @@
+image=docker.io/library/php:8.4.26-apache
+digest=sha256:b0ae0e0d4a3b7f0e800017482752b94f58ab049f2d7fcd108e5452afce3f50d1
+sha256=a5de892c7756a4a5a0e3721d3d35ba0210b7a778781bb123d31abe1fa21d1256
+size=14083493
+packed=2026-11-27T07:17:00Z
+glibc=2.38
+apache=2.4.69
+php=8.4.26

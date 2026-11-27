@@ -1,0 +1,5 @@
+package=roundcubemail-1.6.10-complete.tar.gz
+source=https://github.com/roundcube/roundcubemail/releases/download/1.6.10/roundcubemail-1.6.10-complete.tar.gz
+sha256=03cfac2f494dd99c25c35efb0ad4d333f248e32f25f4204fbc8f2731bfbaf0e4
+size=5839015
+note=CVE-2025-49113 post-auth RCE, the mail-tier landing point

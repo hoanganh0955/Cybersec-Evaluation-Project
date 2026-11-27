@@ -2,7 +2,7 @@
 mysqli_report(MYSQLI_REPORT_OFF);
 
 // Database connection
-$db_host = "db";               // tên service trong docker-compose, đổi thành IP thật nếu không dùng Docker
+$db_host = "10.30.30.10";
 $db_user = "webapp_user";
 $db_pass = "DbP@ss2024";
 $db_name = "company_portal";

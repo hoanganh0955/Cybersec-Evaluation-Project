@@ -1,0 +1,48 @@
+# main.cf - SecureCorp mail server (deliberately insecure)
+#
+# CVSS/impact of each weakness is in the report:
+#   F-07  open relay       mynetworks = 0.0.0.0/0
+#   F-08  VRFY enabled     disable_vrfy_command = no
+#   F-09  no TLS           smtpd_tls_security_level = none
+#   F-10  no sender auth   permit_mynetworks, permit_all
+
+myhostname = mail.securecorp.local
+mydomain   = securecorp.local
+myorigin   = $mydomain
+
+inet_interfaces = all
+inet_protocols  = ipv4
+
+mydestination = $myhostname, localhost.$mydomain, $mydomain, localhost
+
+# F-07: relay anything from anyone.
+mynetworks = 0.0.0.0/0
+
+# F-08: user enumeration without authentication.
+disable_vrfy_command = no
+
+# F-09: credentials and mail in cleartext.
+smtpd_tls_security_level = none
+smtp_tls_security_level  = none
+
+# F-10: no sender authentication, so internal mail can be forged.
+#
+# Postfix rejects a bare `permit` here ("specify at least one working instance
+# of reject_unauth_destination..."), which kills smtpd at startup. Because
+# mynetworks is 0.0.0.0/0, permit_mynetworks already matches every client, so
+# the destination check never fires -- the server still relays for the world.
+smtpd_sasl_auth_enable       = no
+smtpd_relay_restrictions     = permit_mynetworks, reject_unauth_destination
+smtpd_recipient_restrictions = permit_mynetworks, reject_unauth_destination
+
+# Banner leaks the exact version.
+smtpd_banner = $myhostname ESMTP Postfix 3.7.11
+
+# No reverse lookup for clients. Without this, smtpd blocks the greeting until
+# the client's PTR query times out -- 18 s on this isolated segment, which every
+# SMTP client reads as a dead server. The lab has no internal DNS.
+smtpd_peername_lookup = no
+
+home_mailbox = Maildir/
+
+maillog_file = /var/log/mail.log

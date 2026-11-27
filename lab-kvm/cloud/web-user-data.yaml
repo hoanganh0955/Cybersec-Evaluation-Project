@@ -1,0 +1,37 @@
+#cloud-config
+hostname: web
+fqdn: web.securecorp.local
+prefer_fqdn_over_hostname: true
+manage_etc_hosts: true
+
+users:
+  - name: root
+    lock_passwd: false
+  - name: securecorp
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    shell: /bin/bash
+    lock_passwd: false
+    plain_text_passwd: 'SecureCorp2024!'
+
+chpasswd:
+  expire: false
+  users:
+    - {name: root, password: SecureCorp2024, type: text}
+
+ssh_pwauth: true
+disable_root: false
+
+write_files:
+  - path: /etc/systemd/system/serial-getty@ttyS0.service.d/autologin.conf
+    content: |
+      [Service]
+      ExecStart=
+      ExecStart=-/sbin/agetty --autologin root --keep-baud 115200,38400,9600 %I $TERM
+
+runcmd:
+  - systemctl enable serial-getty@ttyS0.service
+  - systemctl start serial-getty@ttyS0.service
+  - sed -i 's/^#*PermitRootLogin.*/PermitRootLogin yes/' /etc/ssh/sshd_config
+  - sed -i 's/^#*PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config
+  - systemctl restart ssh
+  - echo "securecorp-web-ready" > /var/log/lab-ready

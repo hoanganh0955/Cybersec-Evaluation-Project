@@ -1,0 +1,11 @@
+version: 2
+ethernets:
+  primary:
+    match:
+      name: "en*"
+    addresses: [10.10.10.10/24]
+    routes:
+      - to: default
+        via: 10.10.10.1
+    nameservers:
+      addresses: [10.10.10.1]

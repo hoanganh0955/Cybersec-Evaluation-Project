@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<network>
+  <name>securecorp-db</name>
+  <uuid>5ec0a000-0004-4000-8000-000000000004</uuid>
+  <bridge name='br-db' stp='on' delay='0'/>
+</network>
