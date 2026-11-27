@@ -2,6 +2,8 @@
 out/evidence/
 out/*.png
 out/php-image.txt
+out/raw/
+out/manual-state.json
 out/SecureCorp_Report.docx
 
 # Untracked working copies

