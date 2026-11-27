@@ -340,6 +340,17 @@ def main() -> int:
 
     for proc in _SERVERS:
         proc.terminate()
+    # The run needs root only to bind port 80, but everything it writes should
+    # stay editable by whoever invoked sudo.
+    owner = os.environ.get("SUDO_UID")
+    group = os.environ.get("SUDO_GID")
+    if owner and group:
+        for root, dirs, files in os.walk(args.evidence):
+            for name in [root] + [os.path.join(root, f) for f in files]:
+                try:
+                    os.chown(name, int(owner), int(group))
+                except OSError:
+                    pass
     print("=== SUMMARY ===")
     for name, ok in results.items():
         print(f"  {name:10s} {'PASS' if ok else 'FAIL'}")
