@@ -1,7 +1,11 @@
 __pycache__/
 *.py[cod]
 .DS_Store
-vendor/
+# The vendored php2shell toolkit IS part of this repo: exploit.py, docker/
+# offsets.py and the shipped profiles are what the chain runs. Only its own
+# build leftovers stay out.
+vendor/php2shell-upstream/logs/
+vendor/php2shell-upstream/src/
 lab/wordpress/wp/
 lab/rce/out/
 lab/fpm/runtime/

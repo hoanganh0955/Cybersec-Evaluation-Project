@@ -33,7 +33,6 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.join(HERE, "php2shell", "vendor", "php2shell-upstream")
-TOOLS = os.path.join(HERE, "php2shell", "tools")
 
 # From profiles/8.4.26-bookworm-amd64.json (verified against the image).
 STAGE1_N, STAGE1_LEN = 841, 79
@@ -79,7 +78,6 @@ def main() -> int:
     for c in (CMD_FETCH, CMD_RUN):
         assert len(c) <= MAX_CMD, c
 
-    cal = load(os.path.join(TOOLS, "php2shell_calibrate.py"), "cal")
     up = load(os.path.join(REPO, "exploit.py"), "p2s")
     log = (lambda *a: None) if args.quiet else print
 
